@@ -73,7 +73,7 @@ const photo = (p, alt = "") => {
 // host photos func
 const hostPhoto = (p, image, alt = "") => {
   const source = pagesMode
-    ? `${pagesPrefix}/public/images/${image}`
+    ? `${pagesPrefix}/images/${image}`
     : `/images/${image}`;
 
   return `<img src="${escapeHtml(source)}"
