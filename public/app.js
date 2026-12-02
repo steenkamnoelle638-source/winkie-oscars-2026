@@ -11,7 +11,7 @@ const staticData = {
   participants: [
     { id: "keegan", name: "Keegan Kriel", shortName: "Keegan", role: "Host", photo: "/images/Keegan.jpg", accent: "gold" },
     { id: "noelle", name: "Noelle Steenkamp", shortName: "Noelle", role: "Co-host", photo: "/images/Noelle.png", accent: "coral" },
-    { id: "edward", name: "Edward Roode", shortName: "Edward", role: "Nominee", photo: "/images/Eddie.jpg", accent: "sage" },
+    { id: "edward", name: "Edward Roode", shortName: "Edward", role: "Nominee", photo: "/images/Eddie.png", accent: "sage" },
     { id: "ruan", name: "Ruan Burger", shortName: "Ruan", role: "Nominee", photo: "/images/Ruan.jpg", accent: "cream" },
     { id: "janru", name: "Janru Brand", shortName: "Janru", role: "Nominee", photo: "/images/Janru.jpg", accent: "blue" },
     { id: "luhan", name: "Luhan-dre Botha", shortName: "Luhan", role: "Nominee", photo: "/images/Luhan.jpeg", accent: "plum" },
