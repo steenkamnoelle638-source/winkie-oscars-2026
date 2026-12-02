@@ -62,10 +62,23 @@ const go = (path) => {
   render();
 };
 const avatar = (p) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="#28231f"/><circle cx="80" cy="62" r="30" fill="#b99a66"/><path d="M23 160c5-39 26-58 57-58s52 19 57 58" fill="#b99a66"/><text x="80" y="150" text-anchor="middle" font-family="sans-serif" font-size="1">${String(p?.shortName || "?").slice(0, 2)}</text></svg>`)}`;
+
+// photos func
 const photo = (p, alt = "") => {
   if (!p) return "";
   const source = pagesMode && p.photo?.startsWith("/") ? `${pagesPrefix}/public${p.photo}` : p.photo || avatar(p);
   return `<img src="${escapeHtml(source)}" onerror="this.onerror=null;this.src='${avatar(p)}'" alt="${escapeHtml(alt || p.name)}" />`;
+};
+
+// host photos func
+const hostPhoto = (p, image, alt = "") => {
+  const source = pagesMode
+    ? `${pagesPrefix}/public/images/${image}`
+    : `/images/${image}`;
+
+  return `<img src="${escapeHtml(source)}"
+    onerror="this.onerror=null;this.src='${avatar(p)}'"
+    alt="${escapeHtml(alt || p.name)}" />`;
 };
 
 function readLocalBallots() {
