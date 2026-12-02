@@ -9,13 +9,13 @@ const routePage = () => routePath() === "/" ? "home" : routePath().replace(/^\//
 import { awardCategories, awardQuestions } from "./awards-data.js";
 const staticData = {
   participants: [
-    { id: "lian", name: "Lian Jacobs", shortName: "Lian", role: "Host", photo: "/images/person-1.webp", accent: "gold" },
-    { id: "mieke", name: "Mieke Smit", shortName: "Mieke", role: "Co-host", photo: "/images/person-2.webp", accent: "coral" },
-    { id: "jaco", name: "Jaco Nel", shortName: "Jaco", role: "Nominee", photo: "/images/person-3.webp", accent: "sage" },
-    { id: "mia", name: "Mia Botha", shortName: "Mia", role: "Nominee", photo: "/images/person-4.webp", accent: "cream" },
-    { id: "talia", name: "Talia Roos", shortName: "Talia", role: "Nominee", photo: "/images/person-5.webp", accent: "blue" },
-    { id: "deelnemer6", name: "Deelnemer 6", shortName: "Deelnemer 6", role: "Nominee", photo: "", accent: "plum" },
-    { id: "deelnemer7", name: "Deelnemer 7", shortName: "Deelnemer 7", role: "Nominee", photo: "", accent: "rose" },
+    { id: "keegan", name: "Keegan Kriel", shortName: "Keegan", role: "Host", photo: "/images/person-1.webp", accent: "gold" },
+    { id: "noelle", name: "Noelle Steenkamp", shortName: "Noelle", role: "Co-host", photo: "/images/person-2.webp", accent: "coral" },
+    { id: "edward", name: "Edward Roode", shortName: "Edward", role: "Nominee", photo: "/images/person-3.webp", accent: "sage" },
+    { id: "ruan", name: "Ruan Burger", shortName: "Ruan", role: "Nominee", photo: "/images/person-4.webp", accent: "cream" },
+    { id: "janru", name: "Janru Brand", shortName: "Janru", role: "Nominee", photo: "/images/person-5.webp", accent: "blue" },
+    { id: "luhan", name: "Luhan-dre Botha", shortName: "Luhan", role: "Nominee", photo: "", accent: "plum" },
+    { id: "tiaan", name: "Tiaan Fourie", shortName: "Tiaan", role: "Nominee", photo: "", accent: "rose" },
   ],
   categories: awardCategories,
   questions: awardQuestions,
