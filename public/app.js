@@ -74,11 +74,12 @@ const photo = (p, alt = "") => {
 const hostPhoto = (p, image, alt = "") => {
   const source = pagesMode
     ? `${pagesPrefix}/public/images/${image}`
-    : `/images/${image}`;
+    : `public/images/${image}`;
 
-  return `<img src="${escapeHtml(source)}"
-    onerror="this.onerror=null;this.src='${avatar(p)}'"
-    alt="${escapeHtml(alt || p.name)}" />`;
+  return `<img 
+    src="${escapeHtml(source)}"
+    alt="${escapeHtml(alt || p.name)}"
+  />`;
 };
 
 function readLocalBallots() {
