@@ -904,3 +904,72 @@ html,body { overflow-x:clip; }
     font-size: 24px;
   }
 }
+
+
+/* ==========================================================
+   WINKIE OSCARS — HOU DIE SUBKATEGORIEË 'N VERRASSING
+   ========================================================== */
+.ballot-question-title small,
+.ballot-question-title strong,
+.ballot-question-title .subcategory-icon {
+  display: none !important;
+}
+.ballot-question-title { gap: 0; }
+.ballot-question-title > span {
+  color: var(--cream);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Kompakte wennerkaart: foto, naam en video in een blok. */
+.reveal-stage.reveal-video-mode {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 24px 0 30px !important;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.reveal-stage.reveal-video-mode .reveal-content {
+  width: min(100% - 32px, 1180px);
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0;
+}
+.winner-podium-reveal {
+  width: 100%;
+  min-height: 0 !important;
+  margin: 0 auto;
+  padding: clamp(16px, 2vw, 26px);
+}
+.winner-reveal-heading { margin-bottom: 14px; }
+.winner-reveal-body {
+  grid-template-columns: 145px minmax(0, 1fr) minmax(210px, 31%);
+  gap: clamp(14px, 2vw, 26px);
+  align-items: center;
+}
+.winner-video-popup,
+.winner-video-popup .reveal-video-frame {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.winner-video-popup .reveal-video,
+.winner-video-popup .video-placeholder {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 700px) {
+  .reveal-stage.reveal-video-mode { padding: 14px 0 20px !important; }
+  .winner-podium-reveal { padding: 16px 12px; }
+  .winner-reveal-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .winner-details { text-align: center; }
+  .winner-video-popup { width: min(100%, 420px); }
+}
