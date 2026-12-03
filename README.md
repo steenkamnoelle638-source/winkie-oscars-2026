@@ -26,9 +26,30 @@ Vir outomatiese herlaai tydens ontwikkeling, gebruik `npm run dev`.
 - Die algehele wenners bly ’n aparte onthulling. Die rooi teatergordyne het ’n gelaagde, gedrapeerde valance; wanneer die onthulling begin, trek die panele oop en bly met tiebacks aan die kante.
 - Die rankingblad wys die tellings per vraag.
 
-## GitHub Pages
+## Gedeelde SQL-databasis
 
-Die Pages-tuisblad is die wortel-lêer `index.html`; GitHub Pages bedien nie die Node/SQLite-bediener nie. Op die Pages-skakel gebruik die demonstrasie dus `localStorage`: stemme en ranglyste bly net in daardie blaaier/toestel, en die demo-admin-wagwoord is nie sekuriteit nie. Dit laat die ontwerp en al vier bladsye werk, maar versamel nie ’n gedeelde groepstem nie. Vir stemme wat tussen almal se toestelle gedeel word, moet `server.js` op ’n Node-host loop met ’n duursame SQLite-lêer; GitHub Pages alleen kan dit nie doen nie.
+GitHub Pages huisves die frontend, maar nie 'n Node/SQLite-bediener nie. Die webblad gebruik nou een sentrale Express API en SQLite-databasis vir al sewe deelnemers se stemme.
+
+- Elke stem word in die `votes`-tabel gestoor.
+- Die unieke sleutel `(voter_id, question_id)` verseker een aktiewe stem per kieser per vraag.
+- As iemand sy/haar keuse verander, word die bestaande rekord opgedateer.
+- Die kategorie-podiums, per-vraag-ranglys en algehele podium word uit dieselfde `votes`-tabel bereken.
+- Die frontend val nie meer terug na plaaslike stemberging op GitHub Pages nie. As die gedeelde API nie gekoppel is nie, wys dit 'n waarskuwing en stemme word nie aanvaar nie.
+
+### Hosting op Render
+
+Die `render.yaml`-Blueprint skep die Node API en 'n 1 GB persistent disk by `/var/data/awards.sqlite`. Render se persistent disks is slegs beskikbaar vir betaalde webdiensplanne. 'n SQLite-lêer op 'n gewone ephemeral/free filesystem kan tydens herstarts of deploys verlore raak.
+
+1. Koppel die repository aan Render en kies **New + → Blueprint**.
+2. Kies hierdie repository en die `main`-branch; Render lees `render.yaml`.
+3. Stel die `ADMIN_PASSWORD` geheim wanneer Render daarvoor vra.
+4. Wag totdat die diens se `/api/health`-adres `{"status":"ok","stack":"express-sqlite","database":"connected"}` teruggee.
+5. Kopieer die Render-diens se URL en plaas dit in `public/config.js`, byvoorbeeld: `window.WINKIE_API_URL = "https://jou-diens.onrender.com";`.
+6. Commit en push die veranderde `public/config.js`. GitHub Pages gebruik dan die gedeelde API.
+
+Die databasis lê op die Render persistent disk; moenie die diens se databasislêer in Git commit nie.
+
+**Bestaande stemme:** stemme wat voor die koppeling in verskillende blaaiers se `localStorage` gestoor is, word nie vanself saamgevoeg nie. Dit is afsonderlike data op elke toestel. Nadat die sentrale API live is, moet die groep weer stem, of die ou plaaslike stemme moet doelbewus per toestel ingevoer word.
 
 ## Omgewingsveranderlikes
 
