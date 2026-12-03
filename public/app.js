@@ -117,7 +117,7 @@ async function api(path, options = {}) {
       return { ok: true, ...body };
     }
     if (path === "/api/admin/login" && method === "POST") {
-      if (body.password !== "oscar2026") throw new Error("Verkeerde admin-wagwoord.");
+      if (body.password !== "1418") throw new Error("Verkeerde admin-wagwoord.");
       return { ok: true, token: "pages-local-demo" };
     }
     if (path === "/api/results") {
