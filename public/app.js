@@ -442,35 +442,72 @@ async function startReveal(top) {
   await wait(2600);
   await showWinner(0);
 }
+
 async function loadOverallVideo(video, participant) {
   if (!video || !participant) return;
+
   const asset = participantVideoAsset(participant);
   const placeholder = video.nextElementSibling;
+
   video.pause();
   video.hidden = true;
+
+  // Luhan en Tiaan gebruik hulle foto's in plaas van video's
+  if (participant.id === "luhan" || participant.id === "tiaan") {
+    if (placeholder) {
+      placeholder.innerHTML = `
+        <img
+          src="${escapeHtml(
+            pagesMode
+              ? `${pagesPrefix}/public${participant.photo}`
+              : `public${participant.photo}`
+          )}"
+          alt="${escapeHtml(participant.name)}"
+          class="winner-photo-display"
+        />
+        <strong>${escapeHtml(participant.name)}</strong>
+        <span>Die oomblik behoort aan jou!</span>
+      `;
+      placeholder.classList.add("photo-placeholder");
+      placeholder.hidden = false;
+    }
+    return;
+  }
+
+  if (!asset.source) {
+    if (placeholder) placeholder.hidden = false;
+    return;
+  }
+
   if (placeholder) placeholder.hidden = false;
 
   return new Promise((resolve) => {
     let completed = false;
+
     const finish = () => {
       if (completed) return;
       completed = true;
       window.clearTimeout(fallback);
       resolve();
     };
+
     const fallback = window.setTimeout(finish, 30000);
 
     video.addEventListener("loadeddata", () => {
       if (completed || !video.isConnected) return;
       video.hidden = false;
       if (placeholder) placeholder.hidden = true;
-      video.play().catch((error) => console.warn("Winner video autoplay was blocked by the browser; use the player controls.", error));
+      video.play().catch((error) =>
+        console.warn("Winner video autoplay was blocked by the browser.", error)
+      );
     }, { once: true });
+
     video.addEventListener("ended", finish, { once: true });
+
     video.addEventListener("error", () => {
       video.hidden = true;
       if (placeholder) placeholder.hidden = false;
-      console.warn(`Could not load ${asset.filename}; showing the video placeholder.`);
+      console.warn(`Could not load ${asset.filename}`);
       finish();
     }, { once: true });
 
@@ -478,6 +515,7 @@ async function loadOverallVideo(video, participant) {
     video.load();
   });
 }
+
 
 async function rankingPage() {
   const data = await api("/api/rankings");
