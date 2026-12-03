@@ -1,4 +1,5 @@
 const pagesMode = location.hostname.endsWith(".github.io");
+const apiBaseUrl = String(window.WINKIE_API_URL || "").trim().replace(/\\/+$/, "");
 const pagesPrefix = pagesMode ? `/${location.pathname.split("/").filter(Boolean)[0] || "winkie-oscars-2026"}` : "";
 const routePath = () => {
   if (pagesMode && location.hash) return location.hash.slice(1) || "/";
@@ -32,6 +33,7 @@ const state = {
   activeCategoryId: null,
   categoryPhase: "",
   completedCategoryIds: [],
+  apiError: "",
 };
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
@@ -100,36 +102,19 @@ function calculateLocalResults() {
 }
 
 async function api(path, options = {}) {
-  if (pagesMode) {
-    const method = (options.method || "GET").toUpperCase();
-    const body = options.body ? JSON.parse(options.body) : {};
-    if (path === "/api/bootstrap") return staticData;
-    if (path.startsWith("/api/votes/") && method === "GET") {
-      const voterId = path.split("/").pop();
-      return Object.entries(readLocalBallots()[voterId] || {}).map(([questionId, candidateId]) => ({ questionId, candidateId }));
-    }
-    if (path === "/api/votes" && method === "POST") {
-      if (!staticData.participants.some((p) => p.id === body.voterId) || !staticData.questions.some((q) => q.id === body.questionId) || !staticData.participants.some((p) => p.id === body.candidateId)) throw new Error("Ongeldige stemkeuse.");
-      if (body.voterId === body.candidateId) throw new Error("Jy kan nie vir jouself stem nie.");
-      const ballots = readLocalBallots();
-      ballots[body.voterId] = { ...(ballots[body.voterId] || {}), [body.questionId]: body.candidateId };
-      localStorage.setItem("winkieBallots", JSON.stringify(ballots));
-      return { ok: true, ...body };
-    }
-    if (path === "/api/admin/login" && method === "POST") {
-      if (body.password !== "1418") throw new Error("Verkeerde admin-wagwoord.");
-      return { ok: true, token: "pages-local-demo" };
-    }
-    if (path === "/api/results") {
-      if (options.headers?.["x-admin-token"] !== "pages-local-demo") throw new Error("Admin-aanmelding word vereis.");
-      return calculateLocalResults();
-    }
-    if (path === "/api/rankings") return calculateLocalResults();
-    throw new Error("Hierdie aksie is nie op GitHub Pages beskikbaar nie.");
+  if (pagesMode && !apiBaseUrl) {
+    throw new Error("Die gedeelde SQL-databasis is nog nie gekoppel nie. Stemme is tydelik gesluit om te voorkom dat toestelle verskillende uitslae stoor.");
   }
-  const response = await fetch(path, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
+  const url = apiBaseUrl ? `${apiBaseUrl}${path}` : path;
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || "Iets het verkeerd geloop.");
+  if (!response.ok) throw new Error(body.error || "Die databasis kon nie bereik word nie.");
   return body;
 }
 
@@ -142,7 +127,11 @@ async function boot() {
       state.votes = Object.fromEntries(saved.map((vote) => [vote.questionId, vote.candidateId]));
       localStorage.setItem("votes", JSON.stringify(state.votes));
     }
-  } catch (error) { console.error(error); }
+  } catch (error) {
+    console.error(error);
+    state.data = staticData;
+    state.apiError = error.message || "Die gedeelde databasis is tans nie beskikbaar nie.";
+  }
   render();
 }
 
@@ -152,13 +141,18 @@ function header() {
   return `<header class="site-header"><button class="brand" data-nav="/"><span class="brand-mark">✦</span><span><strong>Vriende</strong><em>OSCARS</em></span></button><nav class="top-nav">${links.map(([href, label]) => `<button class="nav-link ${routePath() === href ? "active" : ""}" data-nav="${href}">${label}</button>`).join("")}</nav><div class="header-user">${current ? `${photo(current)}<span>${escapeHtml(current.shortName)}</span>` : "<span>Geen kieser</span>"}</div></header>`;
 }
 function footer() { return `<footer class="site-footer"><span>Vriende Oscars 2026</span><span class="footer-dot"></span><span>’n Klein aand. Groot menings.</span></footer>`; }
-function shell(content) { return `<div class="app-shell">${header()}<main>${content}</main>${footer()}</div>`; }
+function shell(content) {
+  const warning = state.apiError
+    ? `<div class="database-warning" role="alert"><strong>Gedeelde stemdatabasis nie beskikbaar nie.</strong><span>${escapeHtml(state.apiError)}</span></div>`
+    : "";
+  return `<div class="app-shell">${header()}${warning}<main>${content}</main>${footer()}</div>`;
+}
 
 function homePage() {
   const hosts = state.data.participants.filter((p) => p.role.toLowerCase().includes("host"));
   const host = hosts[0] || state.data.participants[0];
   const cohost = hosts[1] || state.data.participants[1];
-  const rules = [["01", "Stem met jou hart", "Kies die persoon wat die titel die meeste verdien — nie noodwendig jou beste vriend nie."], ["02", "Geen selfstem", "Jou eie naam word outomaties uit elke vraag se opsies gehaal."], ["03", "Een kies per vraag", pagesMode ? "Op GitHub Pages word stemme net in hierdie blaaier gestoor." : "Jou keuse word dadelik in SQLite bewaar."]];
+  const rules = [["01", "Stem met jou hart", "Kies die persoon wat die titel die meeste verdien — nie noodwendig jou beste vriend nie."], ["02", "Geen selfstem", "Jou eie naam word outomaties uit elke vraag se opsies gehaal."], ["03", "Een kies per vraag", "Jou keuse word in die gedeelde SQL-databasis bewaar en tel saam met almal se stemme."]];
   return `<div class="page-wrap home-page"><section class="hero-grid"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>'n Dag vol pret en saamlag...<span class="eyebrow-year">2026</span></div><h1>Die dag van<br><span>groot menings.</span></h1><p class="hero-lede">Welkom by die eerste Winkie Rewards! 'n Geleentheid waar almal kan saam lag en uitvind wie die Winkie van die jaar is!</p><div class="hero-actions"><button class="button button-primary" data-scroll="#choose">Kies jou naam <span>→</span></button><button class="text-action" data-nav="/results">◉ Wys resultate</button></div><div class="hero-meta"><span>♙ ${state.data.participants.length} kiesers</span><span class="meta-separator"></span><span>✦ ${state.data.questions.length} vrae</span><span class="meta-separator"></span><span>⌑ Geheime stem</span></div></div><div class="host-stage"><div class="stage-orbit orbit-one"></div><div class="stage-orbit orbit-two"></div><div class="stage-label">Die hosts</div><div class="host-portrait host-main">${hostPhoto(host, "Keegan_Host.jpg", "Keegan - Host")}<span class="portrait-tag">HOST</span></div><div class="host-portrait host-side">${hostPhoto(cohost, "Noelle_Host.jpg", "Noelle - Co-host")}<span class="portrait-tag">CO-HOST</span></div><div class="host-caption"><strong>${escapeHtml(host?.shortName || "Host")} <i>&</i> ${escapeHtml(cohost?.shortName || "Co-host")}</strong><span>Goeie hosts (en couple!)</span></div><div class="sparkle sparkle-a">✦</div><div class="sparkle sparkle-b">✦</div></div></section><section class="rules-board section-block"><div class="section-intro"><div><div class="eyebrow"><span class="eyebrow-line"></span>Cue sheet</div><h2>Voor die <em>rooi tapyt</em></h2></div><p>Drie eenvoudige reëls. Geen speeches langer as 45 sekondes nie.</p></div><div class="rule-grid">${rules.map(([number, title, body]) => `<article class="rule-card"><span class="rule-number">${number}</span><h3>${title}</h3><p>${body}</p></article>`).join("")}</div></section><section class="start-panel section-block" id="choose"><div class="start-panel-copy"><div class="eyebrow"><span class="eyebrow-line"></span>Your seat is saved</div><h2>Kies jou naam.<br><em>Hou jou stem geheim.</em></h2><p>Jou naam bepaal watter kandidaat jy nie kan kies nie. Die res bly tussen jou en die goue koevert.</p><div class="progress-rail"><span class="progress-step active"><b>01</b> Reëls</span><span class="progress-line"></span><span class="progress-step ${state.rulesRead ? "active" : ""}"><b>02</b> Naam</span><span class="progress-line"></span><span class="progress-step"><b>03</b> Stem</span></div></div><div class="start-form"><label class="field-label" for="name-select">Wie is jy vanaand?</label><div class="select-wrap"><select id="name-select"><option value="">Kies jou naam…</option>${state.data.participants.map((p) => `<option value="${p.id}" ${p.id === state.voterId ? "selected" : ""}>${escapeHtml(p.name)} — ${escapeHtml(p.role)}</option>`).join("")}</select><span>⌄</span></div><label class="check-row ${state.rulesRead ? "checked" : ""}"><input id="rules-check" type="checkbox" ${state.rulesRead ? "checked" : ""}><span class="custom-check">✓</span><span>Ek het die reëls gelees en verstaan.</span></label><button class="button button-primary wide" id="start-vote" ${state.voterId && state.rulesRead ? "" : "disabled"}>Gaan voort na vrae →</button><button class="button button-ghost wide" data-nav="/ranking">▥ Kyk na voorbeeld ranking</button>${!state.voterId || !state.rulesRead ? `<p class="form-hint">Kies eers jou naam en merk die reëls as gelees.</p>` : ""}</div></section><section class="closing-note">♛ <span>${pagesMode ? "Stemme op hierdie GitHub Pages-demo bly in hierdie blaaier." : "Die uitslae word eers na admin-verifikasie oopgemaak."}</span><button data-nav="/results">Admin toegang →</button></section></div>`;
 }
 
