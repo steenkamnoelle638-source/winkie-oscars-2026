@@ -200,8 +200,6 @@ function votePage() {
               <summary class="ballot-question-heading">
                 <span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span>
                 <span class="ballot-question-title">
-                  <small>${escapeHtml(item.mainCategory)}</small>
-                  <strong class="subcategory-title"><span class="subcategory-icon subcategory-icon-small" data-award-category="${escapeHtml(item.mainCategoryId)}" aria-hidden="true">${escapeHtml(item.icon)}</span><span>${escapeHtml(item.subcategory)}</span></strong>
                   <span>${escapeHtml(item.prompt)}</span>
                 </span>
                 <span class="ballot-question-status">
