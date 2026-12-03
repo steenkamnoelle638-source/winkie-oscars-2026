@@ -1,0 +1,9 @@
+name = "winkie-oscars-2026-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-03"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "winkie-oscars-2026"
+database_id = "VUL-DIE-D1-DATABASE-ID-HIER-IN"
+migrations_dir = "migrations"
