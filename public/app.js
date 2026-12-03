@@ -1,5 +1,5 @@
 const pagesMode = location.hostname.endsWith(".github.io");
-const apiBaseUrl = String(window.WINKIE_API_URL || "").trim().replace(/\\/+$/, "");
+const apiBaseUrl = String(window.WINKIE_API_URL || "").trim().replace(/\/+$/, "");
 const pagesPrefix = pagesMode ? `/${location.pathname.split("/").filter(Boolean)[0] || "winkie-oscars-2026"}` : "";
 const routePath = () => {
   if (pagesMode && location.hash) return location.hash.slice(1) || "/";
