@@ -229,6 +229,24 @@ html,body { overflow-x:clip; }
   .winner-intro, .winner-podium-reveal, .overall-final { animation: none; }
 }
 
+/* Luhan en Tiaan wen fotos */
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.winner-photo-display {
+  width: 100%;
+  max-width: 320px;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+
 .video-placeholder[hidden] {
   display: none !important;
 }
