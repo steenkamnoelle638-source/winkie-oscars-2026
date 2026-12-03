@@ -5,5 +5,5 @@ compatibility_date = "2026-12-03"
 [[d1_databases]]
 binding = "DB"
 database_name = "winkie-oscars-2026"
-database_id = "VUL-DIE-D1-DATABASE-ID-HIER-IN"
+database_id = "cd7f278f-894f-43fb-bb9c-415fead8d450"
 migrations_dir = "migrations"
