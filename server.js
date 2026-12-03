@@ -14,6 +14,12 @@ fs.mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(dbPath);
 db.exec(fs.readFileSync(path.join(dataDir, "schema.sql"), "utf8"));
 
+// Migrate an existing SQLite file without deleting saved ballots.
+const participantColumns = db.prepare("PRAGMA table_info(participants)").all();
+if (!participantColumns.some((column) => column.name === "video")) {
+  db.exec("ALTER TABLE participants ADD COLUMN video TEXT NOT NULL DEFAULT ''");
+}
+
 const participants = [
   ["keegan", "Keegan Kriel", "Keegan", "Host", "/images/Keegan.jpg", "gold", "Goated_Vid.mp4"],
   ["noelle", "Noelle Steenkamp", "Noelle", "Co-host", "/images/Noelle.png", "coral", "Noelle_Vid.mp4"],
