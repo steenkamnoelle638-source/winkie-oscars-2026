@@ -204,7 +204,11 @@ function votePage() {
                   <strong>${escapeHtml(item.subcategory)}</strong>
                   <span>${escapeHtml(item.prompt)}</span>
                 </span>
-                <span class="ballot-question-status">${selected ? `✓ ${escapeHtml(selectedPerson?.shortName || "Gestem")}` : "Stem nou"}</span>
+                <span class="ballot-question-status">
+                  ${selectedPerson
+                    ? `<span class="ballot-selected-person">${photo(selectedPerson)}<span>✓ ${escapeHtml(selectedPerson.shortName || selectedPerson.name)}</span></span>`
+                    : "Stem nou"}
+                </span>
                 <span class="ballot-arrow" aria-hidden="true">⌄</span>
               </summary>
               <div class="ballot-question-content">
@@ -479,8 +483,6 @@ async function startReveal(top) {
       "reveal-transition"
     );
     await playRevealDrumroll();
-
-    if (winner.place === 1) await wait(2800);
 
     await transition(
       winnerRevealMarkup(winner.result, winner.place),

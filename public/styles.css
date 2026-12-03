@@ -529,3 +529,178 @@ html,body { overflow-x:clip; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+
+/* ==========================================================
+   WINKIE OSCARS — compact overall winner card + ballot photos
+   ========================================================== */
+
+/* The reveal stage should fit its contents, not reserve a tall black panel. */
+.reveal-stage.reveal-video-mode {
+  min-height: 0 !important;
+  height: auto;
+  padding: 28px clamp(12px, 2.5vw, 28px) !important;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  background: #080707;
+}
+
+.reveal-stage.reveal-video-mode .reveal-content {
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  display: block;
+  padding: 0;
+}
+
+/* Wide, low-profile card similar to the reference screenshot. */
+.winner-podium-reveal {
+  width: min(100%, 1180px);
+  min-height: 0;
+  padding: clamp(18px, 2.2vw, 28px);
+  border-radius: 15px;
+}
+
+.winner-reveal-heading {
+  margin-bottom: 16px;
+  gap: 10px;
+}
+
+.winner-medal {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.winner-reveal-body {
+  grid-template-columns: 140px minmax(0, 1fr) minmax(230px, 330px);
+  gap: clamp(16px, 2.4vw, 30px);
+  align-items: center;
+}
+
+.winner-portrait {
+  width: 132px;
+  height: 132px;
+}
+
+.winner-podium-reveal.place-1 .winner-portrait {
+  width: 145px;
+  height: 145px;
+}
+
+.winner-details h2 {
+  margin: 7px 0;
+  font-size: clamp(30px, 4vw, 52px);
+}
+
+.winner-video-popup {
+  min-width: 0;
+}
+
+.winner-video-popup .reveal-video-frame {
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.winner-video-popup .reveal-video,
+.winner-video-popup .video-placeholder {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.winner-video-popup .video-placeholder {
+  gap: 7px;
+  padding: 12px;
+}
+
+.winner-video-popup .video-placeholder strong {
+  font-size: clamp(22px, 2.8vw, 36px);
+}
+
+.winner-video-popup .video-placeholder code {
+  font-size: 8px;
+}
+
+/* Compact layout on phones without restoring the large black stage. */
+@media (max-width: 700px) {
+  .reveal-stage.reveal-video-mode {
+    padding: 16px 10px !important;
+  }
+
+  .winner-podium-reveal {
+    padding: 18px 14px;
+  }
+
+  .winner-reveal-heading {
+    margin-bottom: 14px;
+  }
+
+  .winner-reveal-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 13px;
+    text-align: center;
+  }
+
+  .winner-portrait,
+  .winner-podium-reveal.place-1 .winner-portrait {
+    width: 112px;
+    height: 112px;
+  }
+
+  .winner-details {
+    text-align: center;
+  }
+
+  .winner-video-popup {
+    width: min(100%, 420px);
+  }
+
+  .winner-video-popup .video-placeholder {
+    min-height: 0;
+  }
+}
+
+/* A selected voter's mini profile photo appears beside their name
+   in the collapsed question row. */
+.ballot-question-status {
+  white-space: normal;
+}
+
+.ballot-selected-person {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.ballot-selected-person img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  object-fit: cover;
+  border: 1px solid rgba(215,176,106,.65);
+  border-radius: 50%;
+}
+
+@media (max-width: 650px) {
+  .ballot-question-status {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .ballot-selected-person {
+    justify-content: flex-start;
+  }
+
+  .ballot-selected-person img {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+}
