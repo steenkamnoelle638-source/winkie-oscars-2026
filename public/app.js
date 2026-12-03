@@ -164,12 +164,73 @@ function homePage() {
 
 function votePage() {
   const voter = currentUser();
-  if (!voter) return `<div class="gate-page"><div class="gate-card"><div class="icon-disc">⌑</div><div class="eyebrow"><span class="eyebrow-line"></span>Eerst jou stoel</div><h1>Kies jou naam<br><em>voor jy begin.</em></h1><p>Gaan terug na die eerste blad om jou kieser te kies.</p><button class="button button-primary" data-nav="/">Gaan na naamkeuse →</button></div></div>`;
+
+  if (!voter) {
+    return `<div class="gate-page"><div class="gate-card"><div class="icon-disc">⌑</div><div class="eyebrow"><span class="eyebrow-line"></span>Eerst jou stoel</div><h1>Kies jou naam<br><em>voor jy begin.</em></h1><p>Gaan terug na die eerste blad om jou kieser te kies.</p><button class="button button-primary" data-nav="/">Gaan na naamkeuse →</button></div></div>`;
+  }
+
   const questions = state.questionOrder;
-  const question = questions[state.activeQuestion];
-  const candidates = state.data.participants.filter((candidate) => candidate.id !== voter.id);
   const answered = questions.filter((item) => state.votes[item.id]).length;
-  return `<div class="page-wrap vote-page"><section class="vote-header"><div><div class="eyebrow"><span class="eyebrow-line"></span>Ballot room · ${escapeHtml(voter.shortName)}</div><h1>Maak jou <em>keuses.</em></h1><p>Een naam per vraag. Jou eie naam is out — die res is fair game.</p></div><div class="vote-progress"><span class="progress-number">${String(answered).padStart(2, "0")}</span><span class="progress-slash">/</span><span>${String(questions.length).padStart(2, "0")} klaar</span><div class="mini-progress"><i style="width:${(answered / questions.length) * 100}%"></i></div></div></section><div class="ballot-layout"><aside class="question-rail"><div class="rail-title">Tonight’s ballot <span>${questions.length} vrae</span></div>${questions.map((item, index) => `<button class="question-nav ${index === state.activeQuestion ? "active" : ""} ${state.votes[item.id] ? "answered" : ""}" data-question="${index}"><span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span><span><small>${escapeHtml(item.mainCategory)}</small><strong>${escapeHtml(item.subcategory)}</strong></span><span>›</span></button>`).join("")}<div class="rail-note">✦ <span>${pagesMode ? "Jou stem bly in hierdie blaaier se plaaslike berging." : "Jou stem word outomaties in SQLite gestoor."}</span></div></aside><section class="question-card-wrap"><div class="question-card"><div class="question-card-top"><span class="question-kicker">${escapeHtml(question.kicker)}</span><span class="question-count">Vraag ${state.activeQuestion + 1} van ${questions.length}</span></div><h2>${escapeHtml(question.prompt)}</h2><p class="question-helper">⌑ Jy kan nie vir <strong>${escapeHtml(voter.shortName)}</strong> stem nie — die naam is uitgelaat.</p><div class="candidate-grid">${candidates.map((candidate) => `<button class="candidate-card ${state.votes[question.id] === candidate.id ? "selected" : ""}" data-candidate="${candidate.id}"><div class="candidate-photo">${photo(candidate)}${state.votes[question.id] === candidate.id ? `<span class="selected-badge">✓</span>` : ""}</div><span class="candidate-name">${escapeHtml(candidate.name)}</span><span class="candidate-role">${escapeHtml(candidate.role)}</span></button>`).join("")}</div><div class="question-footer"><span>${state.votes[question.id] ? "✓ Keuse gestoor" : "↻ Kies een kandidaat"}</span><div class="question-actions"><button class="button button-ghost" data-prev ${state.activeQuestion === 0 ? "disabled" : ""}>← Vorige</button>${state.activeQuestion < questions.length - 1 ? `<button class="button button-primary" data-next>Volgende →</button>` : `<button class="button button-primary" data-nav="/results" ${answered < questions.length ? "disabled" : ""}>Sluit koevert →</button>`}</div></div></div><div class="ballot-footnote"><span class="footnote-line"></span><span>Hierdie is ’n viering, nie ’n hofsaak nie.</span><span class="footnote-line"></span></div></section></div></div>`;
+  const candidates = state.data.participants.filter((candidate) => candidate.id !== voter.id);
+  const firstUnanswered = questions.findIndex((item) => !state.votes[item.id]);
+
+  return `
+    <div class="page-wrap vote-page">
+      <section class="vote-header">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span>Ballot room · ${escapeHtml(voter.shortName)}</div>
+          <h1>Maak jou <em>keuses.</em></h1>
+          <p>Maak elke vraag oop en kies jou kandidaat.</p>
+        </div>
+        <div class="vote-progress">
+          <span class="progress-number">${String(answered).padStart(2, "0")}</span>
+          <span class="progress-slash">/</span>
+          <span>${String(questions.length).padStart(2, "0")} klaar</span>
+          <div class="mini-progress"><i style="width:${questions.length ? (answered / questions.length) * 100 : 0}%"></i></div>
+        </div>
+      </section>
+
+      <section class="ballot-accordion">
+        ${questions.map((item, index) => {
+          const selected = state.votes[item.id];
+          const selectedPerson = selected ? person(selected) : null;
+
+          return `
+            <details class="ballot-question" ${!selected && index === firstUnanswered ? "open" : ""}>
+              <summary class="ballot-question-heading">
+                <span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span>
+                <span class="ballot-question-title">
+                  <small>${escapeHtml(item.mainCategory)}</small>
+                  <strong>${escapeHtml(item.subcategory)}</strong>
+                  <span>${escapeHtml(item.prompt)}</span>
+                </span>
+                <span class="ballot-question-status">${selected ? `✓ ${escapeHtml(selectedPerson?.shortName || "Gestem")}` : "Stem nou"}</span>
+                <span class="ballot-arrow" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="ballot-question-content">
+                <p class="question-helper">Jy kan nie vir <strong>${escapeHtml(voter.shortName)}</strong> stem nie.</p>
+                <div class="candidate-grid">
+                  ${candidates.map((candidate) => `
+                    <button class="candidate-card ${selected === candidate.id ? "selected" : ""}" data-candidate="${escapeHtml(candidate.id)}" data-question-id="${escapeHtml(item.id)}">
+                      <div class="candidate-photo">
+                        ${photo(candidate)}
+                        ${selected === candidate.id ? `<span class="selected-badge">✓</span>` : ""}
+                      </div>
+                      <span class="candidate-name">${escapeHtml(candidate.name)}</span>
+                      <span class="candidate-role">${escapeHtml(candidate.role)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+                ${selectedPerson ? `<p class="ballot-saved">✓ Jou stem is gestoor vir <strong>${escapeHtml(selectedPerson.name)}</strong>.</p>` : ""}
+              </div>
+            </details>
+          `;
+        }).join("")}
+      </section>
+
+      <div class="ballot-completion">${answered === questions.length ? "✓ Al jou stemme is voltooi!" : `${answered} van ${questions.length} vrae voltooi.`}</div>
+    </div>
+  `;
 }
 
 function podium(result, place, compact = false) {
@@ -209,7 +270,7 @@ function participantVideoAsset(participant) {
 }
 
 function overallMarkup() {
-  return `<section class="overall-after section-block"><div class="section-intro compact"><div><div class="eyebrow"><span class="eyebrow-line"></span>Second act · algehele wenners</div><h2>Die groot <em>koeverte.</em></h2></div><p>Nou eers begin die swart skerm, spanning en 3de → 2de → 1ste plek.</p></div><div class="reveal-stage reveal-0" id="reveal-stage"><video class="curtain-overlay-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" hidden><source src="${pagesMode ? `${pagesPrefix}/public` : ""}/videos/curtains-overlay.webm" type="video/webm"></video><div class="reveal-blackout" aria-hidden="true"></div><div class="reveal-content"><span class="reveal-kicker">Overall results</span><span class="reveal-icon">◷</span><h2>Lights out.</h2><p>Druk “Begin algehele onthulling” om die top 3 te speel.</p></div><div class="reveal-bottom"><span>Vriende Oscars 2026</span><span class="reveal-dots"><i></i><i></i><i></i></span></div></div></section>`;
+  return `<section class="overall-after section-block"><div class="section-intro compact"><div><div class="eyebrow"><span class="eyebrow-line"></span>Second act · algehele wenners</div><h2>Die groot <em>koeverte.</em></h2></div><p>Nou eers begin die swart skerm, spanning en 3de → 2de → 1ste plek.</p></div><div class="reveal-stage reveal-0" id="reveal-stage"><video class="curtain-overlay-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" hidden><source src="${pagesMode ? `${pagesPrefix}/public` : ""}/videos/curtains-overlay.webm" type="video/webm"></video><div class="reveal-blackout" aria-hidden="true"></div><div class="reveal-content"><span class="reveal-kicker">Overall results</span><span class="reveal-icon">◷</span><h2>Gereed vir die onthulling.</h2><p>Druk “Begin algehele onthulling” om die top 3 te speel.</p></div><div class="reveal-bottom"><span>Vriende Oscars 2026</span><span class="reveal-dots"><i></i><i></i><i></i></span></div></div></section>`;
 }
 function renderCategoryArea(results) {
   const area = document.querySelector("#category-results");
@@ -422,6 +483,8 @@ async function startReveal(top) {
     }
 
     const winner = winners[index];
+    await playRevealDrumroll();
+
     if (winner.place === 1) await wait(2800);
 
     await transition(winnerRevealMarkup(winner.result, winner.place, "intro"), `reveal-intro reveal-place-${winner.place}`);
@@ -441,6 +504,31 @@ async function startReveal(top) {
     <span class="reveal-icon">✦</span>`, "reveal-black-screen");
   await wait(2600);
   await showWinner(0);
+}
+
+async function playRevealDrumroll() {
+  const drumroll = new Audio(
+    pagesMode
+      ? `${pagesPrefix}/public/overall-drumroll.mp3`
+      : "/overall-drumroll.mp3"
+  );
+  drumroll.volume = 0.78;
+
+  try {
+    await drumroll.play();
+    await new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        resolve();
+      };
+      drumroll.addEventListener("ended", finish, { once: true });
+      window.setTimeout(finish, 2200);
+    });
+  } catch (error) {
+    console.warn("Drumroll kon nie speel nie.", error);
+  }
 }
 
 async function loadOverallVideo(video, participant) {
@@ -519,7 +607,58 @@ async function loadOverallVideo(video, participant) {
 
 async function rankingPage() {
   const data = await api("/api/rankings");
-  return `<div class="page-wrap ranking-page"><section class="results-header ranking-header"><div><div class="eyebrow"><span class="eyebrow-line"></span>The receipts</div><h1>Wie staan <em>waar?</em></h1><p>Die volle stembeeld — per vraag, per naam.</p></div><button class="button button-primary" data-nav="/results">♛ Gaan na resultate →</button></section><section class="ranking-list">${data.questionRankings.map((item, index) => { const total = item.rankings.reduce((sum, row) => sum + row.votes, 0); return `<article class="ranking-card"><div class="ranking-card-head"><div class="ranking-card-title"><span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span><div><span>${escapeHtml(item.question.mainCategory)} · ${escapeHtml(item.question.kicker)}</span><h2>${escapeHtml(item.question.subcategory)}</h2><p>${escapeHtml(item.question.prompt)}</p></div></div><span class="total-votes">${total} stemme</span></div><div class="ranking-rows">${item.rankings.map((row, rank) => { const pct = total ? Math.round(row.votes / total * 100) : 0; return `<div class="ranking-row ${rank === 0 ? "leader" : ""}"><span class="rank-number">${String(rank + 1).padStart(2, "0")}</span>${photo(row.participant)}<strong>${escapeHtml(row.participant.name)}</strong><div class="rank-bar"><i style="width:${pct}%"></i></div><span class="rank-percent">${pct}%</span><span class="rank-votes">${row.votes}</span></div>`; }).join("")}</div></article>`; }).join("")}</section></div>`;
+  return `
+    <div class="page-wrap ranking-page">
+      <section class="results-header ranking-header">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span>The receipts</div>
+          <h1>Wie staan <em>waar?</em></h1>
+          <p>Kliek op 'n vraag om die volledige ranking te sien.</p>
+        </div>
+        <button class="button button-primary" data-nav="/results">♛ Gaan na resultate →</button>
+      </section>
+
+      <section class="ranking-list">
+        ${data.questionRankings.map((item, index) => {
+          const total = item.rankings.reduce((sum, row) => sum + row.votes, 0);
+
+          return `
+            <details class="ranking-card">
+              <summary class="ranking-card-head">
+                <span class="ranking-card-title">
+                  <span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span>
+                  <span class="ranking-card-copy">
+                    <span>${escapeHtml(item.question.mainCategory)} · ${escapeHtml(item.question.kicker)}</span>
+                    <span class="ranking-subcategory" role="heading" aria-level="2">${escapeHtml(item.question.subcategory)}</span>
+                    <span class="ranking-prompt">${escapeHtml(item.question.prompt)}</span>
+                  </span>
+                </span>
+                <span class="ranking-summary-right">
+                  <span class="total-votes">${total} stemme</span>
+                  <span class="ranking-arrow" aria-hidden="true">⌄</span>
+                </span>
+              </summary>
+              <div class="ranking-rows">
+                ${item.rankings.map((row, rank) => {
+                  const pct = total ? Math.round(row.votes / total * 100) : 0;
+                  return `
+                    <div class="ranking-row ${rank === 0 ? "leader" : ""}">
+                      <span class="rank-number">${String(rank + 1).padStart(2, "0")}</span>
+                      ${photo(row.participant)}
+                      <strong>${escapeHtml(row.participant.name)}</strong>
+                      <div class="rank-bar"><i style="width:${pct}%"></i></div>
+                      <span class="rank-percent">${pct}%</span>
+                      <span class="rank-votes">${row.votes}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </details>
+          `;
+        }).join("")}
+      </section>
+    </div>
+  `;
 }
 
 async function render() {
@@ -538,7 +677,18 @@ function bindEvents() {
   document.querySelector("#rules-check")?.addEventListener("change", (event) => { state.rulesRead = event.target.checked; localStorage.setItem("rulesRead", String(state.rulesRead)); render(); });
   document.querySelector("#start-vote")?.addEventListener("click", () => go("/vote"));
   document.querySelectorAll("[data-question]").forEach((button) => button.addEventListener("click", () => { state.activeQuestion = Number(button.dataset.question); render(); }));
-  document.querySelectorAll("[data-candidate]").forEach((button) => button.addEventListener("click", async () => { const questionId = state.questionOrder[state.activeQuestion].id; const candidateId = button.dataset.candidate; try { await api("/api/votes", { method: "POST", body: JSON.stringify({ voterId: state.voterId, questionId, candidateId }) }); state.votes[questionId] = candidateId; localStorage.setItem("votes", JSON.stringify(state.votes)); render(); } catch (error) { alert(error.message); } }));
+  document.querySelectorAll("[data-candidate]").forEach((button) => button.addEventListener("click", async () => {
+    const questionId = button.dataset.questionId;
+    const candidateId = button.dataset.candidate;
+    try {
+      await api("/api/votes", { method: "POST", body: JSON.stringify({ voterId: state.voterId, questionId, candidateId }) });
+      state.votes[questionId] = candidateId;
+      localStorage.setItem("votes", JSON.stringify(state.votes));
+      render();
+    } catch (error) {
+      alert(error.message);
+    }
+  }));
   document.querySelector("[data-prev]")?.addEventListener("click", () => { state.activeQuestion = Math.max(0, state.activeQuestion - 1); render(); });
   document.querySelector("[data-next]")?.addEventListener("click", () => { state.activeQuestion = Math.min(state.questionOrder.length - 1, state.activeQuestion + 1); render(); });
   document.querySelector("#admin-form")?.addEventListener("submit", async (event) => { event.preventDefault(); const error = document.querySelector("#admin-error"); try { const result = await api("/api/admin/login", { method: "POST", body: JSON.stringify({ password: document.querySelector("#admin-password").value }) }); state.adminToken = result.token; sessionStorage.setItem("adminToken", result.token); render(); } catch (err) { error.textContent = err.message; } });
