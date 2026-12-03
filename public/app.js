@@ -332,7 +332,7 @@ async function renderResultsData() {
     });
   } catch (error) { state.adminToken = ""; sessionStorage.removeItem("adminToken"); render(); }
 }
-function winnerRevealMarkup(result, place, phase) {
+function winnerRevealMarkup(result, place) {
   const participant = result?.participant;
   if (!participant) return "";
 
@@ -354,16 +354,6 @@ function winnerRevealMarkup(result, place, phase) {
         <code>public/${asset.filename}</code>
       </div>
     </div>`;
-
-  if (phase === "intro") {
-    return `
-      <div class="winner-intro">
-        <span class="reveal-place">${labels[place]}</span>
-        <h2>${place === 1 ? "Die oomblik van waarheid..." : "Wie sal dit wees?"}</h2>
-        ${videoMarkup}
-        <p class="winner-intro-caption">${place === 1 ? "Die algehele wenner word binnekort aangekondig." : "Die koevert is oopgemaak..."}</p>
-      </div>`;
-  }
 
   return `
     <div class="winner-podium-reveal place-${place}">
@@ -483,14 +473,19 @@ async function startReveal(top) {
     }
 
     const winner = winners[index];
+
+    await transition(
+      `<div class="reveal-fade-screen" aria-hidden="true"></div>`,
+      "reveal-transition"
+    );
     await playRevealDrumroll();
 
     if (winner.place === 1) await wait(2800);
 
-    await transition(winnerRevealMarkup(winner.result, winner.place, "intro"), `reveal-intro reveal-place-${winner.place}`);
-    await playCurrentVideo(winner.result.participant);
-
-    await transition(winnerRevealMarkup(winner.result, winner.place, "podium"), `reveal-podium reveal-place-${winner.place}`);
+    await transition(
+      winnerRevealMarkup(winner.result, winner.place),
+      `reveal-podium reveal-place-${winner.place}`
+    );
     await playCurrentVideo(winner.result.participant);
 
     await wait(winner.podiumWait);

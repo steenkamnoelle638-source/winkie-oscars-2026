@@ -505,3 +505,27 @@ html,body { overflow-x:clip; }
     padding: 5px 12px 14px;
   }
 }
+
+/* Swart fade tussen individuele algehele wenner-onthullings */
+.reveal-fade-screen {
+  width: 100%;
+  min-height: 200px;
+  background: #050506;
+  opacity: 1;
+  animation: reveal-black-fade 0.65s ease both;
+}
+
+.reveal-stage.reveal-transition {
+  background: #050506 !important;
+}
+
+.reveal-stage.reveal-transition .reveal-content {
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+}
+
+@keyframes reveal-black-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
