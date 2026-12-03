@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS participants (
   short_name TEXT NOT NULL,
   role TEXT NOT NULL,
   photo TEXT NOT NULL,
-  accent TEXT NOT NULL
+  accent TEXT NOT NULL,
+  video TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS questions (
@@ -26,6 +27,8 @@ CREATE TABLE IF NOT EXISTS vote_counts (
   PRIMARY KEY (question_id, candidate_id)
 );
 
+-- Een sentrale rekord per kieser per vraag.
+-- 'n Nuwe keuse werk die bestaande rekord by; dit skep nie 'n ekstra stem nie.
 CREATE TABLE IF NOT EXISTS votes (
   voter_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
   question_id TEXT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
