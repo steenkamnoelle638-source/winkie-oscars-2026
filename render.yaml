@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: winkie-oscars-2026-api
+    runtime: node
+    plan: starter
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    numInstances: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: SQLITE_PATH
+        value: /var/data/awards.sqlite
+      - key: ALLOWED_ORIGINS
+        value: https://steenkamnoelle638-source.github.io,http://localhost:3000,http://127.0.0.1:3000
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: winkie-awards-database
+      mountPath: /var/data
+      sizeGB: 1
