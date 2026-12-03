@@ -228,3 +228,7 @@ html,body { overflow-x:clip; }
 @media (prefers-reduced-motion: reduce) {
   .winner-intro, .winner-podium-reveal, .overall-final { animation: none; }
 }
+
+.video-placeholder[hidden] {
+  display: none !important;
+}
