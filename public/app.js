@@ -350,7 +350,7 @@ function winnerRevealMarkup(result, place) {
   const medals = { 3: "🥉", 2: "🥈", 1: "🏆" };
   const videoMarkup = `
     <div class="reveal-video-frame">
-      <video class="reveal-video" muted playsinline controls preload="none" hidden aria-label="Video vir ${escapeHtml(participant.name)}"></video>
+      <video class="reveal-video" muted autoplay playsinline controls preload="none" hidden aria-label="Video vir ${escapeHtml(participant.name)}"></video>
       <div class="video-placeholder">
         <span class="video-placeholder-kicker">WINNER VIDEO</span>
         <strong>${escapeHtml(displayName)}</strong>
@@ -494,12 +494,6 @@ async function startReveal(top) {
     await showWinner(index + 1);
   }
 
-  await transition(`
-    <span class="reveal-kicker">WINKIE OSCARS 2026</span>
-    <h2>Lights out.</h2>
-    <p>Die oomblik waarvoor almal gewag het...</p>
-    <span class="reveal-icon">✦</span>`, "reveal-black-screen");
-  await wait(2600);
   await showWinner(0);
 }
 
