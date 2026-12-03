@@ -196,11 +196,18 @@ function categoryMarkup(results) {
     return `<button class="category-card ${isComplete ? "completed" : ""} ${isActive ? "active" : ""}" data-open-category="${escapeHtml(category.id)}" ${isComplete ? "disabled" : ""}><span class="category-index">0${index + 1}</span><span class="award-icon">${escapeHtml(category.icon)}</span><span class="category-name">${escapeHtml(category.name)}</span><span class="category-theme">${escapeHtml(category.theme)}</span><span class="category-description">${escapeHtml(category.description)}</span><span class="category-status">${status}</span></button>`;
   }).join("")}</div>${panel}</section>`;
 }
+
+// Video laaier
 function participantVideoAsset(participant) {
-  const slug = String(participant?.name || "participant").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "participant";
   const base = pagesMode ? `${pagesPrefix}/public` : "";
-  return { slug, source: `${base}/videos/${slug}.mp4`, filename: `videos/${slug}.mp4` };
+  const filename = participant?.video || "";
+
+  return {
+    source: filename ? `${base}/videos/${filename}` : "",
+    filename: filename ? `videos/${filename}` : ""
+  };
 }
+
 function overallMarkup() {
   return `<section class="overall-after section-block"><div class="section-intro compact"><div><div class="eyebrow"><span class="eyebrow-line"></span>Second act · algehele wenners</div><h2>Die groot <em>koeverte.</em></h2></div><p>Nou eers begin die swart skerm, spanning en 3de → 2de → 1ste plek.</p></div><div class="reveal-stage reveal-0" id="reveal-stage"><video class="curtain-overlay-video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" hidden><source src="${pagesMode ? `${pagesPrefix}/public` : ""}/videos/curtains-overlay.webm" type="video/webm"></video><div class="reveal-blackout" aria-hidden="true"></div><div class="reveal-content"><span class="reveal-kicker">Overall results</span><span class="reveal-icon">◷</span><h2>Lights out.</h2><p>Druk “Begin algehele onthulling” om die top 3 te speel.</p></div><div class="reveal-bottom"><span>Vriende Oscars 2026</span><span class="reveal-dots"><i></i><i></i><i></i></span></div></div></section>`;
 }
