@@ -26,30 +26,54 @@ Vir outomatiese herlaai tydens ontwikkeling, gebruik `npm run dev`.
 - Die algehele wenners bly ’n aparte onthulling. Die rooi teatergordyne het ’n gelaagde, gedrapeerde valance; wanneer die onthulling begin, trek die panele oop en bly met tiebacks aan die kante.
 - Die rankingblad wys die tellings per vraag.
 
-## Gedeelde SQL-databasis
+## Gedeelde gratis databasis: Cloudflare Workers + D1
 
-GitHub Pages huisves die frontend, maar nie 'n Node/SQLite-bediener nie. Die webblad gebruik nou een sentrale Express API en SQLite-databasis vir al sewe deelnemers se stemme.
+GitHub Pages huisves die webblad. Die stemme word deur 'n Cloudflare Worker na een sentrale D1 (SQLite) databasis gestuur. Dit beteken al sewe deelnemers se stemme tel saam, ongeag die toestel of blaaier.
 
-- Elke stem word in die `votes`-tabel gestoor.
-- Die unieke sleutel `(voter_id, question_id)` verseker een aktiewe stem per kieser per vraag.
-- As iemand sy/haar keuse verander, word die bestaande rekord opgedateer.
-- Die kategorie-podiums, per-vraag-ranglys en algehele podium word uit dieselfde `votes`-tabel bereken.
-- Die frontend val nie meer terug na plaaslike stemberging op GitHub Pages nie. As die gedeelde API nie gekoppel is nie, wys dit 'n waarskuwing en stemme word nie aanvaar nie.
+- Een aktiewe stem per kieser per vraag; 'n veranderde keuse werk die bestaande rekord by.
+- Kategorie-podiums, per-vraag-rankings en die algehele podium word uit dieselfde `votes`-tabel bereken.
+- Die frontend gebruik nie meer 'n plaaslike stemdatabasis as terugval op GitHub Pages nie.
+- Die Worker se D1-databasis word outomaties met die sewe deelnemers en huidige vrae gevul wanneer dit die eerste keer gebruik word.
 
-### Hosting op Render
+### Gratis Cloudflare-opstelling
 
-Die `render.yaml`-Blueprint skep die Node API en 'n 1 GB persistent disk by `/var/data/awards.sqlite`. Render se persistent disks is slegs beskikbaar vir betaalde webdiensplanne. 'n SQLite-lêer op 'n gewone ephemeral/free filesystem kan tydens herstarts of deploys verlore raak.
+Cloudflare se huidige gratis vlak sluit 100 000 Worker-versoeke per dag, 5 miljoen D1-rye gelees per dag, 100 000 rye geskryf per dag en 5 GB totale D1-berging in. D1 het ook 'n 500 MB maksimum per databasis op die gratis vlak. As 'n daaglikse limiet bereik word, word verdere betrokke navrae geblokkeer totdat die limiet reset; bestaande data word nie uitgevee nie.
 
-1. Koppel die repository aan Render en kies **New + → Blueprint**.
-2. Kies hierdie repository en die `main`-branch; Render lees `render.yaml`.
-3. Stel die `ADMIN_PASSWORD` geheim wanneer Render daarvoor vra.
-4. Wag totdat die diens se `/api/health`-adres `{"status":"ok","stack":"express-sqlite","database":"connected"}` teruggee.
-5. Kopieer die Render-diens se URL en plaas dit in `public/config.js`, byvoorbeeld: `window.WINKIE_API_URL = "https://jou-diens.onrender.com";`.
-6. Commit en push die veranderde `public/config.js`. GitHub Pages gebruik dan die gedeelde API.
+1. Skep 'n gratis rekening by https://dash.cloudflare.com/.
+2. Maak CMD of die VS Code Terminal oop en gaan na die projek se hoofgids (die gids waar `package.json` en `wrangler.toml` is).
+3. Meld Wrangler aan:
+   ```cmd
+   npx wrangler login
+   ```
+   'n Browser-venster sal oopmaak; keur toegang goed.
+4. Skep die gratis D1-databasis:
+   ```cmd
+   npx wrangler d1 create winkie-oscars-2026
+   ```
+5. Cloudflare wys 'n `database_id`. Maak `wrangler.toml` oop en vervang `VUL-DIE-D1-DATABASE-ID-HIER-IN` met daardie ID. Stoor die lêer.
+6. Skep die tabelle in die afgeleë databasis:
+   ```cmd
+   npx wrangler d1 migrations apply winkie-oscars-2026 --remote
+   ```
+7. Stel die admin-wagwoord as 'n geheime waarde (moenie dit in GitHub of in `config.js` plaas nie):
+   ```cmd
+   npx wrangler secret put ADMIN_PASSWORD
+   ```
+   Tik 'n nuwe wagwoord wanneer Wrangler vra.
+8. Publiseer die API:
+   ```cmd
+   npx wrangler deploy
+   ```
+9. Wrangler wys 'n Worker URL, byvoorbeeld `https://winkie-oscars-2026-api.<jou-rekening>.workers.dev`. Toets dit deur `/api/health` aan die einde te voeg. Die antwoord moet `{"status":"ok","stack":"cloudflare-workers-d1","database":"connected"}` wees.
+10. Maak `public/config.js` oop en stel die presiese Worker URL in:
+    ```js
+    window.WINKIE_API_URL = "https://JOU-WORKER-URL.workers.dev";
+    ```
+11. Commit en push die verandering na GitHub. GitHub Pages sal nou die gedeelde databasis gebruik.
 
-Die databasis lê op die Render persistent disk; moenie die diens se databasislêer in Git commit nie.
+### Belangrik oor bestaande stemme
 
-**Bestaande stemme:** stemme wat voor die koppeling in verskillende blaaiers se `localStorage` gestoor is, word nie vanself saamgevoeg nie. Dit is afsonderlike data op elke toestel. Nadat die sentrale API live is, moet die groep weer stem, of die ou plaaslike stemme moet doelbewus per toestel ingevoer word.
+Die ou stemme wat voor hierdie koppeling op verskillende toestelle se `localStorage` gestoor is, word nie outomaties saamgevoeg nie. Dit is aparte plaaslike kopieë. Besluit dus voor die nuwe stelsel begin of julle weer wil stem, of dat ons elke toestel se ou stemme afsonderlik moet invoer. Moenie ou stemme blindelings invoer nie, want dit kan dubbeld tel.
 
 ## Omgewingsveranderlikes
 
