@@ -201,7 +201,7 @@ function votePage() {
                 <span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span>
                 <span class="ballot-question-title">
                   <small>${escapeHtml(item.mainCategory)}</small>
-                  <strong>${escapeHtml(item.subcategory)}</strong>
+                  <strong class="subcategory-title"><span class="subcategory-icon subcategory-icon-small" data-award-category="${escapeHtml(item.mainCategoryId)}" aria-hidden="true">${escapeHtml(item.icon)}</span><span>${escapeHtml(item.subcategory)}</span></strong>
                   <span>${escapeHtml(item.prompt)}</span>
                 </span>
                 <span class="ballot-question-status">
@@ -620,7 +620,7 @@ async function rankingPage() {
                   <span class="question-nav-number">${String(index + 1).padStart(2, "0")}</span>
                   <span class="ranking-card-copy">
                     <span>${escapeHtml(item.question.mainCategory)} · ${escapeHtml(item.question.kicker)}</span>
-                    <span class="ranking-subcategory" role="heading" aria-level="2">${escapeHtml(item.question.subcategory)}</span>
+                    <span class="ranking-subcategory" role="heading" aria-level="2"><span class="subcategory-icon subcategory-icon-large" data-award-category="${escapeHtml(item.question.mainCategoryId)}" aria-hidden="true">${escapeHtml(item.question.icon)}</span><span>${escapeHtml(item.question.subcategory)}</span></span>
                     <span class="ranking-prompt">${escapeHtml(item.question.prompt)}</span>
                   </span>
                 </span>
