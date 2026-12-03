@@ -973,3 +973,20 @@ html,body { overflow-x:clip; }
   .winner-details { text-align: center; }
   .winner-video-popup { width: min(100%, 420px); }
 }
+
+
+/* Shared SQL connection status */
+.database-warning {
+  width: min(100% - 32px, 1180px);
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid rgba(215, 176, 106, .55);
+  border-radius: 12px;
+  background: rgba(90, 52, 28, .28);
+  color: var(--cream);
+  font-size: 13px;
+}
+.database-warning span { color: var(--muted, #b7ada2); line-height: 1.5; }
