@@ -206,7 +206,7 @@ function votePage() {
                 </span>
                 <span class="ballot-question-status">
                   ${selectedPerson
-                    ? `<span class="ballot-selected-person">${photo(selectedPerson)}<span>✓ ${escapeHtml(selectedPerson.shortName || selectedPerson.name)}</span></span>`
+                    ? `<span class="ballot-selected-person">${photo(selectedPerson)}</span>`
                     : "Stem nou"}
                 </span>
                 <span class="ballot-arrow" aria-hidden="true">⌄</span>

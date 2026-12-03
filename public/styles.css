@@ -663,8 +663,7 @@ html,body { overflow-x:clip; }
   }
 }
 
-/* A selected voter's mini profile photo appears beside their name
-   in the collapsed question row. */
+/* Show only a slightly larger profile photo for an answered question. */
 .ballot-question-status {
   white-space: normal;
 }
@@ -673,16 +672,16 @@ html,body { overflow-x:clip; }
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 0;
   color: var(--gold);
   white-space: nowrap;
 }
 
 .ballot-selected-person img {
   display: block;
-  width: 27px;
-  height: 27px;
-  flex: 0 0 27px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   object-fit: cover;
   border: 1px solid rgba(215,176,106,.65);
   border-radius: 50%;
@@ -699,8 +698,8 @@ html,body { overflow-x:clip; }
   }
 
   .ballot-selected-person img {
-    width: 24px;
-    height: 24px;
-    flex-basis: 24px;
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
   }
 }
