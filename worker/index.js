@@ -84,10 +84,14 @@ async function calculateResults(db) {
       categoryWins.set(row.participant.id, (categoryWins.get(row.participant.id) || 0) + 1);
     });
   });
-  const overall = withSharedRanks(people.map((person) => ({
-    participant: person,
-    score: categoryWins.get(person.id) || 0,
-  })).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name)));
+  const overall = withSharedRanks(people.map((person) => {
+    const wins = categoryWins.get(person.id) || 0;
+    return {
+      participant: person,
+      score: wins,
+      scoreLabel: `${wins} van ${awardCategories.length} subkategorieë gewen`,
+    };
+  }).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name)));
   return { categories, overall, questions, participants: people };
 }
 
