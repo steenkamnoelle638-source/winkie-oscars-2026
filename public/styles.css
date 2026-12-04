@@ -990,3 +990,16 @@ html,body { overflow-x:clip; }
   font-size: 13px;
 }
 .database-warning span { color: var(--muted, #b7ada2); line-height: 1.5; }
+
+
+/* Gedeelde algehele plekke verskyn saam, onder mekaar, met een onthulling. */
+.winner-tie-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+}
+.winner-tie-group .winner-podium-reveal {
+  width: 100%;
+}
