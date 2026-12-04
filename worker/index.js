@@ -86,10 +86,14 @@ async function calculateResults(db) {
   });
   const overall = withSharedRanks(people.map((person) => {
     const wins = categoryWins.get(person.id) || 0;
+    const totalPoints = Math.round(questions.reduce(
+      (sum, question) => sum + count(question.id, person.id) * Number(question.weight || 1), 0
+    ) * 10) / 10;
     return {
       participant: person,
       score: wins,
-      scoreLabel: `${wins} van ${awardCategories.length} subkategorieë gewen`,
+      totalPoints,
+      scoreLabel: `${totalPoints} totale punte oor al ${questions.length} vrae`,
     };
   }).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name)));
   return { categories, overall, questions, participants: people };
