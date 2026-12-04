@@ -56,18 +56,38 @@ async function calculateResults(db) {
   const questions = (questionRows.results || []).map(publicQuestion);
   const countMap = new Map((voteRows.results || []).map((r) => [`${r.questionId}:${r.candidateId}`, Number(r.votes)]));
   const count = (questionId, candidateId) => countMap.get(`${questionId}:${candidateId}`) || 0;
+  const withSharedRanks = (rows) => {
+    let previousScore = null;
+    let previousRank = 0;
+    return rows.map((row, index) => {
+      const rank = index > 0 && row.score === previousScore ? previousRank : index + 1;
+      previousScore = row.score;
+      previousRank = rank;
+      return { ...row, rank };
+    });
+  };
   const categories = awardCategories.map((category) => {
     const categoryQuestions = questions.filter((q) => q.mainCategoryId === category.id);
-    const podium = people.map((person) => ({
+    const ranked = withSharedRanks(people.map((person) => ({
       participant: person,
       score: Math.round(categoryQuestions.reduce((sum, q) => sum + count(q.id, person.id) * Number(q.weight || 1), 0) * 10) / 10,
-    })).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name)).slice(0, 3);
+    })).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name)));
+    const podium = ranked.filter((row) => row.rank <= 3);
     return { ...category, questions: categoryQuestions, podium };
   });
-  const overall = people.map((person) => ({
+
+  // Elke deelnemer wat 'n subkategorie wen, kry een oorwinning.
+  // By 'n gelykopuitslag kry al die gedeelde wenners krediet.
+  const categoryWins = new Map(people.map((person) => [person.id, 0]));
+  categories.forEach((category) => {
+    category.podium.filter((row) => row.rank === 1).forEach((row) => {
+      categoryWins.set(row.participant.id, (categoryWins.get(row.participant.id) || 0) + 1);
+    });
+  });
+  const overall = withSharedRanks(people.map((person) => ({
     participant: person,
-    score: Math.round(questions.reduce((sum, q) => sum + count(q.id, person.id) * Number(q.weight || 1), 0) * 10) / 10,
-  })).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name));
+    score: categoryWins.get(person.id) || 0,
+  })).sort((a, b) => b.score - a.score || a.participant.name.localeCompare(b.participant.name)));
   return { categories, overall, questions, participants: people };
 }
 
@@ -154,9 +174,19 @@ export default {
           ...result,
           questionRankings: result.questions.map((question) => ({
             question,
-            rankings: result.participants.map((participant) => ({
-              participant, votes: counts.get(`${question.id}:${participant.id}`) || 0,
-            })).sort((a, b) => b.votes - a.votes || a.participant.name.localeCompare(b.participant.name)),
+            rankings: (() => {
+              const rows = result.participants.map((participant) => ({
+                participant, votes: counts.get(`${question.id}:${participant.id}`) || 0,
+              })).sort((a, b) => b.votes - a.votes || a.participant.name.localeCompare(b.participant.name));
+              let previousVotes = null;
+              let previousRank = 0;
+              return rows.map((row, index) => {
+                const rank = index > 0 && row.votes === previousVotes ? previousRank : index + 1;
+                previousVotes = row.votes;
+                previousRank = rank;
+                return { ...row, rank };
+              });
+            })(),
           })),
         }, 200, headers);
       }
