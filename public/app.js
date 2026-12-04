@@ -422,14 +422,15 @@ async function startReveal(top) {
   if (!content) return;
 
   const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
-  const winners = validTop
-    .filter((item) => item?.participant && item.rank <= 3)
-    .sort((a, b) => b.rank - a.rank || a.participant.name.localeCompare(b.participant.name))
-    .map((result) => ({
-      result,
-      place: result.rank,
-      podiumWait: result.rank === 1 ? 4500 : result.rank === 2 ? 3000 : 2800,
-    }));
+  const winners = [3, 2, 1]
+    .map((place) => ({
+      place,
+      results: validTop
+        .filter((item) => item?.participant && item.rank === place)
+        .sort((a, b) => a.participant.name.localeCompare(b.participant.name)),
+      podiumWait: place === 1 ? 4500 : place === 2 ? 3000 : 2800,
+    }))
+    .filter((group) => group.results.length > 0);
 
   async function transition(html, stageClass) {
     blackout?.classList.add("is-black");
@@ -440,9 +441,11 @@ async function startReveal(top) {
     await wait(100);
   }
 
-  async function playCurrentVideo(participant) {
-    const video = content.querySelector(".reveal-video");
-    if (video) await loadOverallVideo(video, participant);
+  async function playCurrentVideos(participants) {
+    const videos = [...content.querySelectorAll(".reveal-video")];
+    await Promise.all(videos.map((video, index) =>
+      participants[index] ? loadOverallVideo(video, participants[index]) : Promise.resolve()
+    ));
   }
 
   async function showFinalPodium() {
@@ -473,21 +476,22 @@ async function startReveal(top) {
       return;
     }
 
-    const winner = winners[index];
+    const winnerGroup = winners[index];
 
     await transition(
       `<div class="reveal-fade-screen" aria-hidden="true"></div>`,
       "reveal-transition"
     );
+    // 'n Gedeelde plek kry een drumroll en een fade; al die wenners verskyn saam.
     await playRevealDrumroll();
 
     await transition(
-      winnerRevealMarkup(winner.result, winner.place),
-      `reveal-podium reveal-place-${winner.place}`
+      `<div class="winner-tie-group">${winnerGroup.results.map((result) => winnerRevealMarkup(result, winnerGroup.place)).join("")}</div>`,
+      `reveal-podium reveal-place-${winnerGroup.place}`
     );
-    await playCurrentVideo(winner.result.participant);
+    await playCurrentVideos(winnerGroup.results.map((result) => result.participant));
 
-    await wait(winner.podiumWait);
+    await wait(winnerGroup.podiumWait);
     await showWinner(index + 1);
   }
 
