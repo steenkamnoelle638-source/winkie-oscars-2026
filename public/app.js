@@ -242,7 +242,7 @@ function categoryMarkup(results) {
   const panel = active && state.categoryPhase === "recap"
     ? `<div class="category-reveal-panel category-recap-panel" data-category-reveal><div class="reveal-award-heading"><span class="award-icon">${escapeHtml(active.icon)}</span><div><span class="eyebrow">${escapeHtml(active.theme)} · question recap</span><h3>${escapeHtml(active.name)}</h3><p>${escapeHtml(active.description)}</p></div></div><ol class="question-recap-list">${active.questions.map((question, index) => `<li><span>${String(index + 1).padStart(2, "0")}</span><p>${escapeHtml(question.prompt)}</p></li>`).join("")}</ol><div class="category-reveal-footer"><span>Die top drie word nou onthul…</span><button class="button button-ghost" data-show-podium>Wys die podium →</button></div></div>`
     : active && state.categoryPhase === "podium"
-      ? `<button class="category-reveal-panel category-podium-panel" data-category-reveal data-advance-category aria-label="Minimaliseer ${escapeHtml(active.name)} en gaan na die volgende kategorie"><span class="podium-kicker">${escapeHtml(active.theme)} · top drie</span><h3>${escapeHtml(active.name)}</h3><p class="podium-description">${escapeHtml(active.description)}</p><div class="small-podium category-podium">${active.podium.map((item, place) => podium(item, place + 1, true)).join("")}</div><span class="category-advance-label">Klik om te minimaliseer en na die volgende kategorie te gaan →</span></button>`
+      ? `<button class="category-reveal-panel category-podium-panel" data-category-reveal data-advance-category aria-label="Minimaliseer ${escapeHtml(active.name)} en gaan na die volgende kategorie"><span class="podium-kicker">${escapeHtml(active.theme)} · top drie</span><h3>${escapeHtml(active.name)}</h3><p class="podium-description">${escapeHtml(active.description)}</p><div class="small-podium category-podium">${active.podium.map((item) => podium(item, item.rank, true)).join("")}</div><span class="category-advance-label">Klik om te minimaliseer en na die volgende kategorie te gaan →</span></button>`
       : state.completedCategoryIds.length === results.categories.length
         ? `<div class="category-reveal-panel category-all-done" data-category-reveal><span class="award-icon">♛</span><h3>Al 8 kategorieë is onthul.</h3><p>Die hoofkategorieë is afgehandel. Gaan voort na die algehele wenner wanneer julle gereed is.</p></div>`
         : `<div class="category-reveal-panel category-idle-panel" data-category-reveal><span class="award-icon">✦</span><p>Kies enige toekenning om die vyf vrae te herroep en die top drie te onthul.</p><span>${state.completedCategoryIds.length} van ${results.categories.length} kategorieë afgehandel</span></div>`;
@@ -324,7 +324,7 @@ async function renderResultsData() {
     revealButton?.addEventListener("click", () => {
       revealButton.disabled = true;
       revealButton.textContent = "Die onthulling begin...";
-      playOverallReveal(results.overall.slice(0, 3));
+      playOverallReveal(results.overall.filter((item) => item.rank <= 3));
     });
   } catch (error) { state.adminToken = ""; sessionStorage.removeItem("adminToken"); render(); }
 }
@@ -420,11 +420,14 @@ async function startReveal(top) {
   if (!content) return;
 
   const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
-  const winners = [
-    { result: validTop[2], place: 3, podiumWait: 2800 },
-    { result: validTop[1], place: 2, podiumWait: 3000 },
-    { result: validTop[0], place: 1, podiumWait: 4500 },
-  ].filter((item) => item.result);
+  const winners = validTop
+    .filter((item) => item?.participant && item.rank <= 3)
+    .sort((a, b) => b.rank - a.rank || a.participant.name.localeCompare(b.participant.name))
+    .map((result) => ({
+      result,
+      place: result.rank,
+      podiumWait: result.rank === 1 ? 4500 : result.rank === 2 ? 3000 : 2800,
+    }));
 
   async function transition(html, stageClass) {
     blackout?.classList.add("is-black");
@@ -441,20 +444,20 @@ async function startReveal(top) {
   }
 
   async function showFinalPodium() {
-    const first = validTop[0];
-    const second = validTop[1];
-    const third = validTop[2];
-    if (!first) return;
+    const firstPlace = validTop.filter((item) => item.rank === 1);
+    const secondPlace = validTop.filter((item) => item.rank === 2);
+    const thirdPlace = validTop.filter((item) => item.rank === 3);
+    if (!firstPlace.length) return;
 
     await transition(`
       <div class="overall-final">
         <span class="reveal-kicker">WINKIE OSCARS 2026</span>
         <h2>Ons algehele top 3</h2>
-        <p class="overall-final-subtitle">Die aand se drie groot wenners.</p>
+        <p class="overall-final-subtitle">Die aand se groot wenners — gedeelde plekke word saam gewys.</p>
         <div class="overall-podium final-podium">
-          ${second ? podium(second, 2) : ""}
-          ${podium(first, 1)}
-          ${third ? podium(third, 3) : ""}
+          ${secondPlace.map((item) => podium(item, 2)).join("")}
+          ${firstPlace.map((item) => podium(item, 1)).join("")}
+          ${thirdPlace.map((item) => podium(item, 3)).join("")}
         </div>
         <span class="final-congratulations">✦ BAIE GELUK AAN ONS WENNERS ✦</span>
         <button class="button button-primary replay-button" id="replay-overall">Speel onthulling weer ↻</button>
@@ -625,8 +628,8 @@ async function rankingPage() {
                 ${item.rankings.map((row, rank) => {
                   const pct = total ? Math.round(row.votes / total * 100) : 0;
                   return `
-                    <div class="ranking-row ${rank === 0 ? "leader" : ""}">
-                      <span class="rank-number">${String(rank + 1).padStart(2, "0")}</span>
+                    <div class="ranking-row ${row.rank === 1 ? "leader" : ""}">
+                      <span class="rank-number">${String(row.rank).padStart(2, "0")}</span>
                       ${photo(row.participant)}
                       <strong>${escapeHtml(row.participant.name)}</strong>
                       <div class="rank-bar"><i style="width:${pct}%"></i></div>
