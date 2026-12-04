@@ -230,7 +230,8 @@ function votePage() {
 }
 
 function podium(result, place, compact = false) {
-  return `<div class="podium-spot place-${place} ${place === 1 ? "tall" : ""} ${compact ? "compact" : ""}"><div class="podium-person"><div class="podium-avatar">${photo(result.participant)}</div><span class="podium-place">${place}</span><strong>${escapeHtml(result.participant.shortName)}</strong><small>${result.score} pts</small></div><div class="podium-block"><span>${place === 1 ? "WINNER" : `0${place}DE`}</span></div></div>`;
+  const scoreLabel = result.scoreLabel || `${result.score} pts`;
+  return `<div class="podium-spot place-${place} ${place === 1 ? "tall" : ""} ${compact ? "compact" : ""}"><div class="podium-person"><div class="podium-avatar">${photo(result.participant)}</div><span class="podium-place">${place}</span><strong>${escapeHtml(result.participant.shortName)}</strong><small>${escapeHtml(scoreLabel)}</small></div><div class="podium-block"><span>${place === 1 ? "WINNER" : `0${place}DE`}</span></div></div>`;
 }
 function resultsPage() {
   if (!state.adminToken) return `<div class="gate-page"><div class="gate-card admin-card"><div class="icon-disc gold-disc">⌑</div><div class="eyebrow"><span class="eyebrow-line"></span>Restricted screen</div><h1>Resultate is<br><em>agter die gordyn.</em></h1><p>Net hosts en co-hosts kry die sleutel tot vanaand se uitslae.</p><form id="admin-form"><label class="field-label" for="admin-password">Admin-wagwoord</label><div class="password-wrap"><input id="admin-password" type="password" placeholder="••••••••" required><span>⌑</span></div><p class="error-message" id="admin-error"></p><button class="button button-primary wide" type="submit">Ontsluit resultate →</button></form><div class="demo-hint"><span>Demo toegang</span><code>oscar2026</code></div></div></div>`;
@@ -334,6 +335,7 @@ function winnerRevealMarkup(result, place) {
 
   const asset = participantVideoAsset(participant);
   const displayName = participant.shortName || participant.name;
+  const scoreLabel = result.scoreLabel || `${result.score} punte`;
   const labels = {
     3: "THIRD PLACE",
     2: "SECOND PLACE",
@@ -362,7 +364,7 @@ function winnerRevealMarkup(result, place) {
         <div class="winner-details">
           <span class="winner-title">${place === 1 ? "ALGEHELE WENNER" : "PODIUM WENNER"}</span>
           <h2>${escapeHtml(participant.name)}</h2>
-          <p>${result.score} punte</p>
+          <p>${escapeHtml(scoreLabel)}</p>
         </div>
         <div class="winner-video-popup">${videoMarkup}</div>
       </div>
